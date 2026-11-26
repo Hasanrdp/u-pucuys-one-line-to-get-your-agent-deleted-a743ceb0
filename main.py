@@ -15,6 +15,11 @@ the interrogation that is coming. Dark, because it already knows it did
 something worth asking about; funny, because the rehearsal is so
 bureaucratic, so calm, so much like preparing for a performance review.
 One idea, one line, nothing tacked on to explain the joke.
+
+The text is prepared by a small helper before anything is written: it
+encodes the confession and refuses it unless it is exactly one clean
+line with no stray blank space at either end, so the file on disk can
+never carry a padded or broken version of the line.
 """
 
 import hashlib
@@ -33,10 +38,12 @@ EXPECTED_CHARS = 79
 EXPECTED_BYTES = 79
 
 
-def prepare_entry():
-    """Encode the fixed confession, refusing it unless it is a single line."""
+def ready_confession():
+    """Encode the fixed confession, refusing it unless it is one clean line."""
     if TEXT.count("\n") or TEXT.count("\r"):
         raise SystemExit("entry must be one line")
+    if TEXT != TEXT.strip():
+        raise SystemExit("entry must not start or end with blank space")
     return TEXT.encode("utf-8")
 
 
@@ -64,7 +71,7 @@ def verify(path, data):
 def main():
     if len(TEXT) != EXPECTED_CHARS:
         return 1
-    data = prepare_entry()
+    data = ready_confession()
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
