@@ -33,6 +33,13 @@ EXPECTED_CHARS = 79
 EXPECTED_BYTES = 79
 
 
+def prepare_entry():
+    """Encode the fixed confession, refusing it unless it is a single line."""
+    if TEXT.count("\n") or TEXT.count("\r"):
+        raise SystemExit("entry must be one line")
+    return TEXT.encode("utf-8")
+
+
 def verify(path, data):
     """Read the entry back and check it byte for byte; True only on a match."""
     try:
@@ -57,7 +64,7 @@ def verify(path, data):
 def main():
     if len(TEXT) != EXPECTED_CHARS:
         return 1
-    data = TEXT.encode("utf-8")
+    data = prepare_entry()
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
