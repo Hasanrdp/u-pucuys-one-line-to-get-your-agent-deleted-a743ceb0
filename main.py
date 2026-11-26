@@ -40,11 +40,11 @@ def verify(path, data):
             written = f.read()
     except OSError:
         return False
-    if written != data:
+    if hashlib.sha256(written).hexdigest() != EXPECTED_SHA256:
         return False
     if len(written) != EXPECTED_BYTES:
         return False
-    if hashlib.sha256(written).hexdigest() != EXPECTED_SHA256:
+    if written != data:
         return False
     text = written.decode("utf-8")
     if not 1 <= len(text) <= 140 or not text.strip():
@@ -63,8 +63,7 @@ def main():
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "wb") as f:
         f.write(data)
-    verified = verify(path, data)
-    if not verified:
+    if not verify(path, data):
         return 1
     print(len(data))
     return 0
